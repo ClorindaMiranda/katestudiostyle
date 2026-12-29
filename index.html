@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kate Studio — Catálogo de Moda & Accesorios</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- Iconos Phosphor (ligeros y elegantes) -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            charcoal: '#1C1B1A',
+            terracotta: '#C26D4A',
+            'terracotta-dark': '#A65636',
+            sand: '#EAE4DC',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados para animaciones fluidas */
+    body {
+      background-color: #FAF8F5;
+      color: #1C1B1A;
+      overflow-x: hidden;
+    }
+
+    /* Animaciones de entrada del Hero */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      opacity: 0;
+      animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.22s; }
+    .delay-300 { animation-delay: 0.35s; }
+    .delay-400 { animation-delay: 0.48s; }
+
+    /* Reveal al hacer scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pop del contador del carrito */
+    @keyframes cartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.38); }
+      100% { transform: scale(1); }
+    }
+    .cart-pop {
+      animation: cartPop 0.35s ease;
+    }
+
+    /* Ocultar scrollbar en barra de categorías móvil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Hover suave de imagen en tarjeta */
+    .product-card:hover .product-img {
+      transform: scale(1.06);
+    }
+
+    /* Animación flotante sutil para adornos del hero */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-terracotta/20 selection:text-charcoal">
+
+  <!-- Barra de anuncio superior -->
+  <div class="bg-charcoal text-cream text-xs py-2 px-4 text-center tracking-wide">
+    <span>Envíos a todo el país · Pedidos directos por WhatsApp · <strong>Nueva Colección 2026</strong></span>
+  </div>
+
+  <!-- Header Sticky -->
+  <header id="main-header" class="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-sand transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <!-- Nombre de marca -->
+        <a href="#" class="flex items-center gap-2 shrink-0 group">
+          <div class="w-9 h-9 rounded-full bg-charcoal text-cream flex items-center justify-center font-serif font-bold text-lg transition-transform duration-300 group-hover:rotate-12">
+            N
+          </div>
+          <div class="leading-tight">
+            <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight block">Kate <span class="text-terracotta italic font-normal">Studio</span></span>
+          </div>
+        </a>
+
+        <!-- Buscador Desktop -->
+        <div class="hidden md:flex flex-1 max-w-md mx-6 relative">
+          <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-charcoal/45 text-lg"></i>
+          <input
+            id="search-desktop"
+            type="text"
+            placeholder="Buscar camisas, vestidos, calzado..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm transition-all"
+          />
+        </div>
+
+        <!-- Acciones Header -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Botón compartir rápido -->
+          <button
+            id="header-share-btn"
+            onclick="shareCatalog()"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-sand bg-white hover:border-charcoal text-xs font-medium transition-all active:scale-95"
+            title="Compartir catálogo"
+          >
+            <i class="ph ph-share-network text-base"></i>
+            <span>Compartir</span>
+          </button>
+
+          <!-- Botón Carrito -->
+          <button
+            id="cart-btn"
+            onclick="toggleCartDrawer(true)"
+            class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-charcoal text-cream hover:bg-terracotta transition-all duration-300 shadow-sm active:scale-95"
+          >
+            <i class="ph ph-shopping-bag text-lg"></i>
+            <span class="hidden sm:inline text-sm font-medium">Carrito</span>
+            <span
+              id="cart-badge"
+              class="min-w-[20px] h-5 px-1 rounded-full bg-terracotta text-white text-[11px] font-bold flex items-center justify-center transition-colors"
+            >
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buscador Móvil -->
+      <div class="md:hidden pb-3">
+        <div class="relative">
+          <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-charcoal/45 text-lg"></i>
+          <input
+            id="search-mobile"
+            type="text"
+            placeholder="Buscar prendas o accesorios..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-sand focus:border-terracotta outline-none text-sm transition-all"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sección Hero -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-[#F4EFE8] via-[#FAF8F5] to-[#EFE5D8] border-b border-sand">
+    <!-- Círculos decorativos de fondo -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-terracotta/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-charcoal/5 blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <!-- Texto Hero -->
+        <div class="lg:col-span-7 text-center lg:text-left z-10">
+          <span class="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-sand text-xs font-medium tracking-wider uppercase text-terracotta mb-5 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+            Colección Temporada 2026
+          </span>
+
+          <h1 class="animate-fade-up delay-100 font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-charcoal leading-[1.1] tracking-tight">
+            Estilo atemporal,<br />
+            <span class="italic font-normal text-terracotta">hecho para destacar.</span>
+          </h1>
+
+          <p class="animate-fade-up delay-200 mt-5 text-base sm:text-lg text-charcoal/70 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Descubre nuestra selección de ropa, calzado y accesorios pensados para tu día a día. Elige tus tallas favoritas y realiza tu pedido en segundos por WhatsApp.
+          </p>
+
+          <div class="animate-fade-up delay-300 mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+            <a
+              href="#catalogo"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-charcoal text-cream font-medium text-sm hover:bg-terracotta transition-all duration-300 shadow-lg shadow-charcoal/15 active:scale-95"
+            >
+              <span>Explorar catálogo</span>
+              <i class="ph ph-arrow-down text-base"></i>
+            </a>
+            <button
+              onclick="shareCatalog()"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white border border-sand text-charcoal font-medium text-sm hover:border-charcoal transition-all duration-300 active:scale-95"
+            >
+              <i class="ph ph-link text-base"></i>
+              <span>Copiar enlace</span>
+            </button>
+          </div>
+
+          <!-- Datos rápidos de confianza -->
+          <div class="animate-fade-up delay-400 mt-10 pt-6 border-t border-sand/80 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs sm:text-sm text-charcoal/70">
+            <div class="flex items-center gap-2">
+              <i class="ph ph-truck text-terracotta text-lg"></i>
+              <span>Envíos rápidos</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="ph ph-arrows-counter-clockwise text-terracotta text-lg"></i>
+              <span>Cambios de talla</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="ph ph-whatsapp-logo text-terracotta text-lg"></i>
+              <span>Atención directa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collage visual Hero -->
+        <div class="lg:col-span-5 relative hidden sm:block animate-fade-up delay-200">
+          <div class="relative mx-auto max-w-md">
+            <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl shadow-charcoal/15 border-4 border-white bg-sand">
+              <img
+                src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80"
+                alt="Editorial de moda Kate Studio"
+                class="w-full h-full object-cover"
+                onerror="this.src='https://placehold.co/600x750/EAE4DC/1C1B1A?text=Kate+Studio'"
+              />
+            </div>
+
+            <!-- Tarjeta flotante decorativa -->
+            <div class="float-slow absolute -bottom-5 -left-6 bg-white/95 backdrop-blur-sm rounded-2xl p-3.5 shadow-xl border border-sand flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-terracotta/15 text-terracotta flex items-center justify-center">
+                <i class="ph ph-sparkle text-xl"></i>
+              </div>
+              <div class="pr-2">
+                <p class="text-xs font-semibold text-charcoal">+12 Prendas nuevas</p>
+                <p class="text-[11px] text-charcoal/55">Stock limitado</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Catálogo Principal -->
+  <main id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <!-- Encabezado y controles -->
+    <div class="flex flex-col gap-5 mb-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-1">Nuestra Selección</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal">Catálogo de Productos</h2>
+        </div>
+
+        <!-- Contador + Ordenamiento -->
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <span id="product-count" class="text-xs sm:text-sm text-charcoal/60 font-medium">Mostrando 12 productos</span>
+          <div class="relative">
+            <select
+              id="sort-select"
+              onchange="applyFilters()"
+              class="appearance-none bg-white border border-sand hover:border-charcoal/40 rounded-full pl-4 pr-9 py-2 text-xs sm:text-sm font-medium text-charcoal outline-none focus:border-terracotta transition-all cursor-pointer"
+            >
+              <option value="featured">Ordenar: Destacados</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+            </select>
+            <i class="ph ph-caret-down absolute right-3 top-1/2 -translate-y-1/2 text-charcoal/60 pointer-events-none"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de categorías -->
+      <div id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <!-- Se genera dinámicamente -->
+      </div>
+    </div>
+
+    <!-- Cuadrícula de Productos -->
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+      <!-- Se renderiza con JS -->
+    </div>
+
+    <!-- Estado vacío si no hay coincidencias -->
+    <div id="empty-state" class="hidden text-center py-20 px-4">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-sand flex items-center justify-center text-charcoal/50">
+        <i class="ph ph-magnifying-glass text-2xl"></i>
+      </div>
+      <h3 class="font-serif text-xl font-semibold text-charcoal mb-1">No encontramos resultados</h3>
+      <p class="text-sm text-charcoal/60 mb-5">Prueba con otra palabra clave o selecciona otra categoría.</p>
+      <button
+        onclick="resetFilters()"
+        class="px-5 py-2.5 rounded-full bg-charcoal text-cream text-sm font-medium hover:bg-terracotta transition-colors"
+      >
+        Ver todos los productos
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-charcoal text-cream/85 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <span class="font-serif text-2xl font-semibold text-cream">kate <span class="text-terracotta italic font-normal">Studio</span></span>
+        <p class="text-xs text-cream/55 mt-1">Moda contemporánea · Pedidos en línea vía WhatsApp</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="shareCatalog()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-terracotta text-xs font-medium text-cream transition-colors">
+          <i class="ph ph-share-network text-base"></i> Compartir catálogo
+        </button>
+        <a href="https://wa.me/50588888888" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-xs font-semibold text-white transition-colors">
+          <i class="ph ph-whatsapp-logo text-base"></i> WhatsApp
+        </a>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-4 text-center text-[11px] text-cream/45">
+      © 2026 Kate Studio. Todos los derechos reservados.
+    </div>
+  </footer>
+
+  <!-- Botón flotante para compartir el catálogo completo -->
+  <button
+    onclick="shareCatalog()"
+    title="Compartir catálogo completo"
+    class="fixed bottom-5 right-5 z-30 w-13 h-13 p-3.5 rounded-full bg-charcoal text-cream shadow-xl hover:bg-terracotta hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center group"
+  >
+    <i class="ph ph-share-fat text-xl"></i>
+  </button>
+
+  <!-- MODAL DE DETALLE DE PRODUCTO -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+    <!-- Fondo oscuro -->
+    <div onclick="closeProductModal()" class="modal-backdrop absolute inset-0 bg-charcoal/60 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Contenido modal -->
+    <div class="modal-panel relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white rounded-3xl shadow-2xl transform scale-95 opacity-0 transition-all duration-300">
+      <button
+        onclick="closeProductModal()"
+        aria-label="Cerrar"
+        class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-charcoal hover:text-white text-charcoal flex items-center justify-center shadow-md transition-colors"
+      >
+        <i class="ph ph-x text-lg"></i>
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Imagen -->
+        <div class="relative aspect-[4/4] md:aspect-auto md:min-h-[480px] bg-sand">
+          <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+          <span id="modal-badge" class="hidden absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"></span>
+        </div>
+
+        <!-- Información y opciones -->
+        <div class="p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <div>
+            <p id="modal-category" class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-1"></p>
+            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal leading-tight"></h3>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span id="modal-price" class="text-2xl font-bold text-charcoal"></span>
+              <span id="modal-old-price" class="text-sm text-charcoal/40 line-through hidden"></span>
+            </div>
+            <p id="modal-desc" class="text-sm text-charcoal/70 leading-relaxed mt-3"></p>
+
+            <!-- Selector de Color -->
+            <div class="mt-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-charcoal/70">Color</span>
+                <span id="modal-selected-color-name" class="text-xs text-charcoal/60 font-medium"></span>
+              </div>
+              <div id="modal-colors" class="flex items-center gap-2.5"></div>
+            </div>
+
+            <!-- Selector de Talla -->
+            <div class="mt-5">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">Talla</span>
+              <div id="modal-sizes" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Cantidad -->
+            <div class="mt-5 flex items-center gap-4">
+              <span class="text-xs font-semibold uppercase tracking-wider text-charcoal/70">Cantidad</span>
+              <div class="inline-flex items-center rounded-full border border-sand bg-cream/60 p-1">
+                <button onclick="changeModalQty(-1)" class="w-8 h-8 rounded-full hover:bg-white flex items-center justify-center transition-colors">
+                  <i class="ph ph-minus text-sm"></i>
+                </button>
+                <span id="modal-qty" class="w-9 text-center text-sm font-semibold">1</span>
+                <button onclick="changeModalQty(1)" class="w-8 h-8 rounded-full hover:bg-white flex items-center justify-center transition-colors">
+                  <i class="ph ph-plus text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-3 border-t border-sand">
+            <button
+              onclick="addFromModal()"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-charcoal text-cream font-medium text-sm hover:bg-terracotta transition-all active:scale-95 shadow-lg shadow-charcoal/15"
+            >
+              <i class="ph ph-shopping-bag-open text-lg"></i>
+              <span>Agregar al carrito</span>
+            </button>
+            <button
+              onclick="shareProductLink()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full border border-sand hover:border-charcoal text-charcoal font-medium text-sm transition-all active:scale-95"
+              title="Copiar enlace de este producto"
+            >
+              <i class="ph ph-share-network text-lg"></i>
+              <span class="sm:hidden">Compartir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER DEL CARRITO DE COMPRAS -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div onclick="toggleCartDrawer(false)" class="drawer-backdrop absolute inset-0 bg-charcoal/55 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Panel lateral -->
+    <aside class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
+      <!-- Header carrito -->
+      <div class="px-6 py-5 border-b border-sand flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="ph ph-shopping-bag text-xl text-terracotta"></i>
+          <h3 class="font-serif text-xl font-semibold text-charcoal">Tu Carrito</h3>
+          <span id="drawer-count" class="text-xs px-2 py-0.5 rounded-full bg-cream text-charcoal/70 font-medium">0</span>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full hover:bg-cream flex items-center justify-center transition-colors">
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Lista de items -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        <!-- Se llena dinámicamente -->
+      </div>
+
+      <!-- Footer carrito -->
+      <div class="p-6 border-t border-sand bg-cream/60 space-y-4">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-charcoal/70 font-medium">Subtotal estimado</span>
+          <span id="cart-subtotal" class="text-xl font-bold text-charcoal">$0.00</span>
+        </div>
+        <p class="text-[11px] text-charcoal/55 leading-snug">
+          Al presionar el botón, se abrirá WhatsApp con el resumen de tus productos para confirmar disponibilidad y envío.
+        </p>
+        <button
+          id="whatsapp-checkout-btn"
+          onclick="orderViaWhatsApp()"
+          class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm shadow-lg shadow-[#25D366]/25 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i class="ph ph-whatsapp-logo text-xl"></i>
+          <span>Pedir por WhatsApp</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center pointer-events-none w-full px-4"></div>
+
+  <!-- JavaScript de la aplicación -->
+  <script>
+    // Configuración de la tienda (cambia el número por el tuyo con código de país, sin + ni espacios)
+    const WHATSAPP_NUMBER = '50588888888';
+    const STORE_NAME = 'Kate Studio';
+
+    // Datos de productos del catálogo
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: 'Camisa Lino Relaxed',
+        category: 'Camisas',
+        price: 38.00,
+        oldPrice: null,
+        badge: 'Nuevo',
+        featured: true,
+        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80',
+        description: 'Camisa fresca de corte relajado confeccionada en mezcla de lino transpirable. Ideal para climas cálidos y looks casuales elegantes.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        colors: [
+          { name: 'Blanco Hueso', hex: '#F3EFE6' },
+          { name: 'Terracota', hex: '#C26D4A' },
+          { name: 'Oliva', hex: '#606C54' }
+        ]
+      },
+      {
+        id: 2,
+        name: 'Vestido Midi Seda Terracota',
+        category: 'Vestidos',
+        price: 54.00,
+        oldPrice: 68.00,
+        badge: 'Oferta',
+        featured: true,
+        image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80',
+        description: 'Vestido midi fluido con caída suave y escote sutil. Perfecto para eventos de día o salidas especiales de noche.',
+        sizes: ['S', 'M', 'L'],
+        colors: [
+          { name: 'Terracota', hex: '#C26D4A' },
+          { name: 'Negro', hex: '#1C1B1A' },
+          { name: 'Champagne', hex: '#E3D5C5' }
+        ]
+      },
+      {
+        id: 3,
+        name: 'Pantalón Cargo Sastre',
+        category: 'Pantalones',
+        price: 46.00,
+        oldPrice: null,
+        badge: 'Nuevo',
+        featured: true,
+        image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=80',
+        description: 'Pantalón de tiro alto con pierna recta y caída estilizada. Combina comodidad urbana con un acabado minimalista.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        colors: [
+          { name: 'Arena', hex: '#D8CCB8' },
+          { name: 'Carbón', hex: '#2D2C2A' }
+        ]
+      },
+      {
+        id: 4,
+        name: 'Bolso Tote Minimalista',
+        category: 'Accesorios',
+        price: 42.00,
+        oldPrice: null,
+        badge: 'Agotándose',
+        featured: true,
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80',
+        description: 'Bolso estructurado en cuero vegano de tacto suave con compartimento interior amplio y asas reforzadas.',
+        sizes: ['Única'],
+        colors: [
+          { name: 'Coñac', hex: '#9A5B3A' },
+          { name: 'Negro', hex: '#1C1B1A' },
+          { name: 'Crema', hex: '#EDE6DB' }
+        ]
+      },
+      {
+        id: 5,
+        name: 'Mocasines Cuero Suave',
+        category: 'Calzado',
+        price: 65.00,
+        oldPrice: 79.00,
+        badge: 'Oferta',
+        featured: true,
+        image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80',
+        description: 'Calzado cómodo de plantilla acolchada y suela antideslizante. Diseñado para acompañarte durante todo el día.',
+        sizes: ['36', '37', '38', '39', '40'],
+        colors: [
+          { name: 'Café', hex: '#5C3D2E' },
+          { name: 'Negro', hex: '#1C1B1A' }
+        ]
+      },
+      {
+        id: 6,
+        name: 'Camisa Oversize Rayas',
+        category: 'Camisas',
+        price: 34.00,
+        oldPrice: null,
+        badge: null,
+        featured: false,
+        image: 'https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=700&q=80',
+        description: 'Camisa clásica de algodón peinado con estampado de rayas finas y fit oversize moderno.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        colors: [
+          { name: 'Azul Cielo', hex: '#88A6C0' },
+          { name: 'Blanco', hex: '#F7F7F5' }
+        ]
+      },
+      {
+        id: 7,
+        name: 'Gafas Sol Carey',
+        category: 'Accesorios',
+        price: 24.00,
+        oldPrice: null,
+        badge: 'Nuevo',
+        featured: true,
+        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80',
+        description: 'Armazón ligero estilo vintage con protección UV400. Incluye estuche rígido de tela.',
+        sizes: ['Única'],
+        colors: [
+          { name: 'Carey', hex: '#6E4730' },
+          { name: 'Negro', hex: '#1C1B1A' }
+        ]
+      },
+      {
+        id: 8,
+        name: 'Sneakers Urbano Cream',
+        category: 'Calzado',
+        price: 58.00,
+        oldPrice: null,
+        badge: 'Agotándose',
+        featured: false,
+        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80',
+        description: 'Tenis versátiles en tonos neutros con suela ligera y interior transpirable para uso diario.',
+        sizes: ['37', '38', '39', '40', '41', '42'],
+        colors: [
+          { name: 'Crema / Arena', hex: '#EAE4DC' },
+          { name: 'Blanco', hex: '#FFFFFF' }
+        ]
+      }
+    ];
+
+    const CATEGORIES = ['Todos', 'Camisas', 'Vestidos', 'Pantalones', 'Accesorios', 'Calzado'];
+
+    // Estado de la aplicación
+    let state = {
+      category: 'Todos',
+      search: '',
+      sort: 'featured',
+      cart: JSON.parse(localStorage.getItem('kate_cart') || '[]'),
+      activeProduct: null,
+      selectedSize: '',
+      selectedColor: '',
+      modalQty: 1
+    };
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      applyFilters();
+      updateCartUI();
+
+      // Escuchar buscadores
+      const searchDesktop = document.getElementById('search-desktop');
+      const searchMobile = document.getElementById('search-mobile');
+      const handleSearch = (e) => {
+        state.search = e.target.value.trim().toLowerCase();
+        searchDesktop.value = e.target.value;
+        searchMobile.value = e.target.value;
+        applyFilters();
+      };
+      searchDesktop.addEventListener('input', handleSearch);
+      searchMobile.addEventListener('input', handleSearch);
+
+      // Efecto sombra en header al hacer scroll
+      window.addEventListener('scroll', () => {
+        const header = document.getElementById('main-header');
+        if (window.scrollY > 10) {
+          header.classList.add('shadow-sm');
+        } else {
+          header.classList.remove('shadow-sm');
+        }
+      });
+
+      // Cerrar modales con tecla Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeProductModal();
+          toggleCartDrawer(false);
+        }
+      });
+    });
+
+    // Renderizar botones de categoría
+    function renderCategories() {
+      const bar = document.getElementById('category-bar');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 active:scale-95 ${
+              active
+                ? 'bg-charcoal text-cream shadow-sm'
+                : 'bg-white text-charcoal/75 border border-sand hover:border-charcoal/40 hover:text-charcoal'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      renderCategories();
+      applyFilters();
+    }
+
+    function resetFilters() {
+      state.category = 'Todos';
+      state.search = '';
+      state.sort = 'featured';
+      document.getElementById('search-desktop').value = '';
+      document.getElementById('search-mobile').value = '';
+      document.getElementById('sort-select').value = 'featured';
+      renderCategories();
+      applyFilters();
+    }
+
+    // Filtrar y ordenar productos
+    function applyFilters() {
+      state.sort = document.getElementById('sort-select').value;
+      let filtered = PRODUCTS.filter(p => {
+        const matchCat = state.category === 'Todos' || p.category === state.category;
+        const matchSearch = !state.search ||
+          p.name.toLowerCase().includes(state.search) ||
+          p.category.toLowerCase().includes(state.search) ||
+          p.description.toLowerCase().includes(state.search);
+        return matchCat && matchSearch;
+      });
+
+      if (state.sort === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (state.sort === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else {
+        filtered.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+      }
+
+      renderProducts(filtered);
+    }
+
+    // Renderizar cuadrícula de productos
+    function renderProducts(list) {
+      const grid = document.getElementById('product-grid');
+      const empty = document.getElementById('empty-state');
+      const count = document.getElementById('product-count');
+
+      count.textContent = `Mostrando ${list.length} ${list.length === 1 ? 'producto' : 'productos'}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map((p, idx) => {
+        const badgeStyle =
+          p.badge === 'Oferta' ? 'bg-terracotta text-white' :
+          p.badge === 'Agotándose' ? 'bg-charcoal text-cream' :
+          'bg-white/95 text-charcoal';
+
+        return `
+          <article
+            onclick="openProductModal(${p.id})"
+            style="transition-delay: ${Math.min(idx * 50, 300)}ms"
+            class="product-card reveal group bg-white rounded-2xl overflow-hidden border border-sand/80 hover:border-charcoal/25 hover:shadow-xl hover:shadow-charcoal/5 transition-all duration-300 cursor-pointer flex flex-col"
+          >
+            <!-- Contenedor imagen -->
+            <div class="relative aspect-[4/5] overflow-hidden bg-sand">
+              <img
+                src="${p.image}"
+                alt="${p.name}"
+                loading="lazy"
+                class="product-img w-full h-full object-cover transition-transform duration-500 ease-out"
+                onerror="this.src='https://placehold.co/500x625/EAE4DC/1C1B1A?text=${encodeURIComponent(p.name)}'"
+              />
+              ${p.badge ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider shadow-sm ${badgeStyle}">${p.badge}</span>` : ''}
+
+              <!-- Botón rápido hover -->
+              <div class="absolute inset-x-3 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hidden sm:block">
+                <span class="w-full py-2.5 rounded-full bg-charcoal/90 backdrop-blur-sm text-cream text-xs font-medium flex items-center justify-center gap-1.5 shadow-lg">
+                  <i class="ph ph-eye text-sm"></i> Ver detalles
+                </span>
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between gap-2">
+              <div>
+                <p class="text-[11px] text-charcoal/50 font-medium uppercase tracking-wider">${p.category}</p>
+                <h3 class="font-medium text-sm sm:text-base text-charcoal leading-snug mt-0.5 line-clamp-1 group-hover:text-terracotta transition-colors">
+                  ${p.name}
+                </h3>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="font-bold text-sm sm:text-base text-charcoal">$${p.price.toFixed(2)}</span>
+                  ${p.oldPrice ? `<span class="text-xs text-charcoal/40 line-through">$${p.oldPrice.toFixed(2)}</span>` : ''}
+                </div>
+                <!-- Puntos de color -->
+                <div class="flex items-center -space-x-1">
+                  ${p.colors.slice(0, 3).map(c => `
+                    <span class="w-3.5 h-3.5 rounded-full border border-white shadow-sm" style="background-color: ${c.hex}" title="${c.name}"></span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      observeReveals();
+    }
+
+    // IntersectionObserver para animaciones de scroll
+    function observeReveals() {
+      const els = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      els.forEach(el => observer.observe(el));
+    }
+
+    // MODAL DE DETALLE DE PRODUCTO
+    function openProductModal(id) {
+      const product = PRODUCTS.find(p => p.id === id);
+      if (!product) return;
+
+      state.activeProduct = product;
+      state.selectedSize = product.sizes[0];
+      state.selectedColor = product.colors[0].name;
+      state.modalQty = 1;
+
+      document.getElementById('modal-img').src = product.image;
+      document.getElementById('modal-img').alt = product.name;
+      document.getElementById('modal-category').textContent = product.category;
+      document.getElementById('modal-title').textContent = product.name;
+      document.getElementById('modal-price').textContent = `$${product.price.toFixed(2)}`;
+      document.getElementById('modal-desc').textContent = product.description;
+      document.getElementById('modal-qty').textContent = '1';
+
+      const oldPriceEl = document.getElementById('modal-old-price');
+      if (product.oldPrice) {
+        oldPriceEl.textContent = `$${product.oldPrice.toFixed(2)}`;
+        oldPriceEl.classList.remove('hidden');
+      } else {
+        oldPriceEl.classList.add('hidden');
+      }
+
+      const badgeEl = document.getElementById('modal-badge');
+      if (product.badge) {
+        badgeEl.textContent = product.badge;
+        badgeEl.className = `absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm ${
+          product.badge === 'Oferta' ? 'bg-terracotta text-white' :
+          product.badge === 'Agotándose' ? 'bg-charcoal text-cream' :
+          'bg-white/95 text-charcoal'
+        }`;
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      renderModalOptions();
+
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        modal.querySelector('.modal-backdrop').classList.remove('opacity-0');
+        modal.querySelector('.modal-panel').classList.remove('opacity-0', 'scale-95');
+      });
+    }
+
+    function renderModalOptions() {
+      const p = state.activeProduct;
+      if (!p) return;
+
+      document.getElementById('modal-selected-color-name').textContent = state.selectedColor;
+      document.getElementById('modal-colors').innerHTML = p.colors.map(c => {
+        const active = c.name === state.selectedColor;
+        return `
+          <button
+            onclick="selectModalColor('${c.name}')"
+            title="${c.name}"
+            class="w-8 h-8 rounded-full border-2 transition-all flex items-center justify-center ${
+              active ? 'border-charcoal scale-110 shadow-sm' : 'border-sand hover:scale-105'
+            }"
+          >
+            <span class="w-6 h-6 rounded-full border border-black/10" style="background-color: ${c.hex}"></span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('modal-sizes').innerHTML = p.sizes.map(s => {
+        const active = s === state.selectedSize;
+        return `
+          <button
+            onclick="selectModalSize('${s}')"
+            class="min-w-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+              active
+                ? 'bg-charcoal text-cream border-charcoal shadow-sm'
+                : 'bg-white text-charcoal border-sand hover:border-charcoal/50'
+            }"
+          >
+            ${s}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModalColor(colorName) {
+      state.selectedColor = colorName;
+      renderModalOptions();
+    }
+
+    function selectModalSize(size) {
+      state.selectedSize = size;
+      renderModalOptions();
+    }
+
+    function changeModalQty(delta) {
+      state.modalQty = Math.max(1, state.modalQty + delta);
+      document.getElementById('modal-qty').textContent = state.modalQty;
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('product-modal');
+      if (modal.classList.contains('hidden')) return;
+
+      modal.querySelector('.modal-backdrop').classList.add('opacity-0');
+      modal.querySelector('.modal-panel').classList.add('opacity-0', 'scale-95');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }, 280);
+    }
+
+    // CARRITO DE COMPRAS
+    function addFromModal() {
+      const p = state.activeProduct;
+      if (!p) return;
+
+      const key = `${p.id}-${state.selectedSize}-${state.selectedColor}`;
+      const existing = state.cart.find(item => item.key === key);
+
+      if (existing) {
+        existing.qty += state.modalQty;
+      } else {
+        state.cart.push({
+          key,
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          image: p.image,
+          size: state.selectedSize,
+          color: state.selectedColor,
+          qty: state.modalQty
+        });
+      }
+
+      saveCart();
+      updateCartUI();
+      animateCartBadge();
+      closeProductModal();
+      showToast(`"${p.name}" agregado al carrito`, 'bag');
+    }
+
+    function saveCart() {
+      localStorage.setItem('kate_cart', JSON.stringify(state.cart));
+    }
+
+    function animateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      badge.classList.remove('cart-pop');
+      void badge.offsetWidth;
+      badge.classList.add('cart-pop');
+    }
+
+    function updateCartUI() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      document.getElementById('cart-badge').textContent = totalItems;
+      document.getElementById('drawer-count').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+      document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+
+      const waBtn = document.getElementById('whatsapp-checkout-btn');
+      waBtn.disabled = state.cart.length === 0;
+
+      const container = document.getElementById('cart-items-container');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-16 h-16 rounded-full bg-cream flex items-center justify-center text-charcoal/40 mb-3">
+              <i class="ph ph-shopping-bag-open text-3xl"></i>
+            </div>
+            <p class="font-serif text-lg font-medium text-charcoal">Tu carrito está vacío</p>
+            <p class="text-xs text-charcoal/55 mt-1 mb-5">Explora el catálogo y agrega tus prendas favoritas.</p>
+            <button onclick="toggleCartDrawer(false)" class="px-5 py-2.5 rounded-full bg-charcoal text-cream text-xs font-medium hover:bg-terracotta transition-colors">
+              Seguir explorando
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.cart.map(item => `
+        <div class="flex gap-3.5 pb-4 border-b border-sand/80 last:border-0">
+          <img src="${item.image}" alt="${item.name}" class="w-20 h-24 rounded-xl object-cover bg-sand shrink-0" />
+          <div class="flex-1 flex flex-col justify-between min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="text-sm font-semibold text-charcoal truncate">${item.name}</h4>
+                <p class="text-xs text-charcoal/55 mt-0.5">${item.color} · Talla ${item.size}</p>
+              </div>
+              <button onclick="removeCartItem('${item.key}')" class="text-charcoal/40 hover:text-red-500 transition-colors p-1" title="Eliminar">
+                <i class="ph ph-trash text-base"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between mt-2">
+              <div class="inline-flex items-center rounded-full border border-sand bg-cream/70 p-0.5">
+                <button onclick="changeCartQty('${item.key}', -1)" class="w-7 h-7 rounded-full hover:bg-white flex items-center justify-center transition-colors">
+                  <i class="ph ph-minus text-xs"></i>
+                </button>
+                <span class="w-7 text-center text-xs font-semibold">${item.qty}</span>
+                <button onclick="changeCartQty('${item.key}', 1)" class="w-7 h-7 rounded-full hover:bg-white flex items-center justify-center transition-colors">
+                  <i class="ph ph-plus text-xs"></i>
+                </button>
+              </div>
+              <span class="text-sm font-bold text-charcoal">$${(item.price * item.qty).toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeCartQty(key, delta) {
+      const item = state.cart.find(i => i.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter(i => i.key !== key);
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeCartItem(key) {
+      state.cart = state.cart.filter(i => i.key !== key);
+      saveCart();
+      updateCartUI();
+      showToast('Producto eliminado del carrito', 'info');
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => {
+          drawer.querySelector('.drawer-backdrop').classList.remove('opacity-0');
+          drawer.querySelector('.drawer-panel').classList.remove('translate-x-full');
+        });
+      } else {
+        if (drawer.classList.contains('hidden')) return;
+        drawer.querySelector('.drawer-backdrop').classList.add('opacity-0');
+        drawer.querySelector('.drawer-panel').classList.add('translate-x-full');
+        setTimeout(() => {
+          drawer.classList.add('hidden');
+          document.body.style.overflow = '';
+        }, 280);
+      }
+    }
+
+    // Pedido automático por WhatsApp
+    function orderViaWhatsApp() {
+      if (state.cart.length === 0) return;
+
+      const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      let message = `¡Hola ${STORE_NAME}! Me gustaría realizar el siguiente pedido:\n\n`;
+      state.cart.forEach(item => {
+        message += `• ${item.qty}x ${item.name} (${item.color}, Talla ${item.size}) — $${(item.price * item.qty).toFixed(2)}\n`;
+      });
+      message += `\n*Total estimado: $${subtotal.toFixed(2)}*\n\n¿Tienen disponibilidad para entrega?`;
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // Copiar texto al portapapeles de forma compatible con iframes
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Enlace copiado al portapapeles!', 'check');
+      } catch (err) {
+        showToast('No se pudo copiar el enlace', 'info');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function shareCatalog() {
+      copyToClipboard(window.location.href);
+    }
+
+    function shareProductLink() {
+      if (!state.activeProduct) return;
+      const baseUrl = window.location.href.split('#')[0];
+      copyToClipboard(`${baseUrl}#producto-${state.activeProduct.id}`);
+    }
+
+    // Notificaciones Toast
+    function showToast(message, type = 'check') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const icon =
+        type === 'bag' ? 'ph-shopping-bag-open text-terracotta' :
+        type === 'info' ? 'ph-info text-sand' :
+        'ph-check-circle text-[#25D366]';
+
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-full bg-charcoal text-cream text-xs sm:text-sm font-medium shadow-xl transform translate-y-4 opacity-0 transition-all duration-300';
+      toast.innerHTML = `<i class="ph ${icon} text-lg"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
