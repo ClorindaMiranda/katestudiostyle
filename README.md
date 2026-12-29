@@ -3,7 +3,7 @@
 Catálogo interactivo de ropa, calzado y accesorios pensado para compartir en redes sociales y recibir pedidos directos por WhatsApp.
 
 ## Demo en vivo
-- Netlify: `https://TU-SITIO.netlify.app`
+- Netlify: `(https://katestudiostyle.netlify.app/)`
 
 ## Características
 - Búsqueda y filtrado de productos.
